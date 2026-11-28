@@ -10,6 +10,8 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Canvas Confetti -->
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- QR Code generator (local, works offline) -->
+  <script src="js/qrcode.js"></script>
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -796,7 +798,7 @@
     };
   </script>
 <script>
-  // Heart-shaped QR code generator
+  // Heart-shaped QR code generator (rotated QR clipped into a heart, like the reference)
   (function() {
     const shareToggle = document.getElementById('shareToggle');
     const qrModal = document.getElementById('qrModal');
@@ -811,24 +813,14 @@
       qrModal.classList.remove('hidden');
       qrModal.classList.add('flex');
       if (!qrUrl.value) qrUrl.value = window.location.href;
-      loadLib().then(() => drawQR()).catch(err => console.warn(err));
+      drawQR();
     }
     function closeModal() {
       qrModal.classList.add('hidden');
       qrModal.classList.remove('flex');
     }
 
-    function loadLib() {
-      return new Promise((resolve, reject) => {
-        if (window.QRCode) return resolve();
-        const s = document.createElement('script');
-        s.src = 'https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';
-        s.onload = () => resolve();
-        s.onerror = () => reject(new Error('QR lib failed to load'));
-        document.head.appendChild(s);
-      });
-    }
-
+    // Single continuous heart outline (used for both clip and stroke)
     function heartPath(ctx, size) {
       const s = size;
       ctx.beginPath();
@@ -846,47 +838,49 @@
 
     function drawQR() {
       const text = (qrUrl.value || '').trim() || window.location.href;
-      const canvas = qrCanvas;
-      const ctx = canvas.getContext('2d');
-      const size = canvas.width;
+      const ctx = qrCanvas.getContext('2d');
+      const size = qrCanvas.width;
       ctx.clearRect(0, 0, size, size);
+
+      if (typeof qrcode !== 'function') { console.warn('QR library not loaded'); return; }
 
       let qr;
       try {
         qr = qrcode(0, 'H');
         qr.addData(text);
         qr.make();
-      } catch (e) {
-        console.warn(e);
-        return;
-      }
-      const n = qr.getModuleCount();
-      const margin = 10;
-      const cellSize = (size - margin * 2) / n;
+      } catch (e) { console.warn(e); return; }
 
-      // heart clip
+      const n = qr.getModuleCount();
+      const cx = size / 2;
+      const cy = size / 2;
+
+      // Rotate the QR 45 deg into a diamond. 225 deg keeps the corner without a
+      // finder pattern at the top notch, leaving the 3 finder squares left/right/bottom.
+      const d = size * 0.47;
+      const side = d * Math.SQRT2;
+      const cell = side / n;
+
       ctx.save();
       heartPath(ctx, size);
       ctx.clip();
 
-      // background
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(0, 0, size, size);
 
-      // modules
+      ctx.translate(cx, cy);
+      ctx.rotate(225 * Math.PI / 180);
+      ctx.fillStyle = '#e11d48';
+      const half = side / 2;
       for (let r = 0; r < n; r++) {
         for (let c = 0; c < n; c++) {
           if (qr.isDark(r, c)) {
-            ctx.fillStyle = '#e11d48';
-            const x = margin + c * cellSize;
-            const y = margin + r * cellSize;
-            ctx.fillRect(x, y, cellSize + 0.5, cellSize + 0.5);
+            ctx.fillRect(-half + c * cell, -half + r * cell, cell + 0.6, cell + 0.6);
           }
         }
       }
       ctx.restore();
 
-      // heart outline
       ctx.save();
       heartPath(ctx, size);
       ctx.lineWidth = 4;
@@ -896,12 +890,8 @@
     }
 
     shareToggle.addEventListener('click', openModal);
-    qrGenerateBtn.addEventListener('click', () => {
-      loadLib().then(() => drawQR()).catch(err => console.warn(err));
-    });
-    qrUrl.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') { loadLib().then(() => drawQR()).catch(err => console.warn(err)); }
-    });
+    qrGenerateBtn.addEventListener('click', drawQR);
+    qrUrl.addEventListener('keydown', (e) => { if (e.key === 'Enter') drawQR(); });
     qrDownloadBtn.addEventListener('click', () => {
       const link = document.createElement('a');
       link.download = 'heart-qr-code.png';
@@ -913,14 +903,10 @@
         await navigator.clipboard.writeText(qrUrl.value || window.location.href);
         qrCopyBtn.textContent = 'Copied! ✅';
         setTimeout(() => { qrCopyBtn.textContent = 'Copy Link'; }, 1500);
-      } catch (e) {
-        console.warn(e);
-      }
+      } catch (e) { console.warn(e); }
     });
     qrCloseBtn.addEventListener('click', closeModal);
-    qrModal.addEventListener('click', (e) => {
-      if (e.target === qrModal) closeModal();
-    });
+    qrModal.addEventListener('click', (e) => { if (e.target === qrModal) closeModal(); });
   })();
 </script>
 </body>
