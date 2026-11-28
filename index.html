@@ -185,6 +185,16 @@
     </p>
   </main>
 
+  <!-- Surprise: neon heart video (generated with Python) -->
+  <div id="surpriseModal"
+     class="fixed inset-0 z-[60] bg-black hidden items-center justify-center p-4">
+    <video id="surpriseVideo"
+      class="max-w-full max-h-full rounded-2xl shadow-2xl"
+      src="videos/surprise-heart.mp4"
+      playsinline loop controls autoplay></video>
+    <button id="surpriseClose" class="fixed top-5 right-5 z-[70] bg-white/10 hover:bg-white/20 text-white border border-white/30 px-3 py-1.5 rounded-full text-xs">✕ Close</button>
+  </div>
+
   <!-- Heart QR Code Modal -->
   <div id="qrModal"
      class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4 transition-all duration-500">
@@ -249,11 +259,18 @@
       You just made me the happiest person in the universe! I promise to love you endlessly. ❤️💍✨
     </p>
 
-    <button
-      id="restartBtn"
-      class="mt-6 px-6 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-medium text-sm transition shadow-md">
-      Play Again ↺
-    </button>
+    <div class="mt-6 flex items-center justify-center gap-3 flex-wrap">
+      <button
+        id="restartBtn"
+        class="px-6 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-medium text-sm transition shadow-md">
+        Play Again ↺
+      </button>
+      <button
+        id="surpriseBtn"
+        class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-pink-500 to-rose-600 hover:from-pink-600 hover:to-rose-700 text-white font-medium text-sm transition shadow-md animate-pulse">
+        🎁 Surprise ✨
+      </button>
+    </div>
 
   </div>
 </div>
@@ -801,6 +818,34 @@
       disableRunawayButton();
       resetNoButtonPosition();
       renderStage(0);
+    });
+
+    // Surprise button: play the neon heart video made with Python
+    const surpriseBtn = document.getElementById('surpriseBtn');
+    const surpriseModal = document.getElementById('surpriseModal');
+    const surpriseVideo = document.getElementById('surpriseVideo');
+    const surpriseClose = document.getElementById('surpriseClose');
+
+    surpriseBtn.addEventListener('click', () => {
+      surpriseModal.classList.remove('hidden');
+      surpriseModal.classList.add('flex');
+      surpriseVideo.currentTime = 0;
+      const playPromise = surpriseVideo.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {});
+      }
+    });
+    surpriseClose.addEventListener('click', () => {
+      surpriseVideo.pause();
+      surpriseModal.classList.add('hidden');
+      surpriseModal.classList.remove('flex');
+    });
+    surpriseModal.addEventListener('click', (e) => {
+      if (e.target === surpriseModal) {
+        surpriseVideo.pause();
+        surpriseModal.classList.add('hidden');
+        surpriseModal.classList.remove('flex');
+      }
     });
 
     // Initialize initial stage
