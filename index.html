@@ -190,7 +190,8 @@
 
       <div class="flex flex-wrap gap-2 justify-center">
         <button id="qrGenerateBtn" class="px-4 py-2 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-medium text-sm transition shadow-md">Generate 💖</button>
-        <button id="qrDownloadBtn" class="px-4 py-2 rounded-xl bg-pink-500 hover:bg-pink-600 text-white font-medium text-sm transition shadow-md">Download PNG</button>
+        <a id="qrDownloadBtn" download="heart-qr-code.png" href="#"
+           class="px-4 py-2 rounded-xl bg-pink-500 hover:bg-pink-600 text-white font-medium text-sm transition shadow-md inline-block cursor-pointer">Download PNG</a>
         <button id="qrCopyBtn" class="px-4 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-medium text-sm transition">Copy Link</button>
         <button id="qrCloseBtn" class="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 font-medium text-sm transition">Close</button>
       </div>
@@ -824,15 +825,15 @@
     function heartPath(ctx, size) {
       const s = size;
       ctx.beginPath();
-      ctx.moveTo(s * 0.5, s * 0.28);
-      ctx.bezierCurveTo(s * 0.5, s * 0.14, s * 0.35, 0, s * 0.25, 0);
-      ctx.bezierCurveTo(s * 0.10, 0, 0, s * 0.14, 0, s * 0.28);
-      ctx.bezierCurveTo(0, s * 0.42, s * 0.10, s * 0.62, s * 0.25, s * 0.78);
-      ctx.bezierCurveTo(s * 0.35, s * 0.88, s * 0.5, s * 0.98, s * 0.5, s * 0.98);
-      ctx.bezierCurveTo(s * 0.5, s * 0.98, s * 0.65, s * 0.88, s * 0.75, s * 0.78);
-      ctx.bezierCurveTo(s * 0.90, s * 0.62, s * 1.0, s * 0.42, s * 1.0, s * 0.28);
-      ctx.bezierCurveTo(s * 1.0, s * 0.14, s * 0.90, 0, s * 0.75, 0);
-      ctx.bezierCurveTo(s * 0.65, 0, s * 0.5, s * 0.14, s * 0.5, s * 0.28);
+      ctx.moveTo(s * 0.5, s * 0.26);
+      ctx.bezierCurveTo(s * 0.5, s * 0.13, s * 0.35, 0, s * 0.25, 0);
+      ctx.bezierCurveTo(s * 0.10, 0, 0, s * 0.13, 0, s * 0.26);
+      ctx.bezierCurveTo(0, s * 0.40, s * 0.10, s * 0.60, s * 0.25, s * 0.76);
+      ctx.bezierCurveTo(s * 0.35, s * 0.87, s * 0.5, s * 0.99, s * 0.5, s * 0.99);
+      ctx.bezierCurveTo(s * 0.5, s * 0.99, s * 0.65, s * 0.87, s * 0.75, s * 0.76);
+      ctx.bezierCurveTo(s * 0.90, s * 0.60, s * 1.0, s * 0.40, s * 1.0, s * 0.26);
+      ctx.bezierCurveTo(s * 1.0, s * 0.13, s * 0.90, 0, s * 0.75, 0);
+      ctx.bezierCurveTo(s * 0.65, 0, s * 0.5, s * 0.13, s * 0.5, s * 0.26);
       ctx.closePath();
     }
 
@@ -853,11 +854,11 @@
 
       const n = qr.getModuleCount();
       const cx = size / 2;
-      const cy = size / 2;
+      const cy = size * 0.46;
 
       // Rotate the QR 45 deg into a diamond. 225 deg keeps the corner without a
       // finder pattern at the top notch, leaving the 3 finder squares left/right/bottom.
-      const d = size * 0.47;
+      const d = size * 0.52;
       const side = d * Math.SQRT2;
       const cell = side / n;
 
@@ -887,17 +888,16 @@
       ctx.strokeStyle = '#e11d48';
       ctx.stroke();
       ctx.restore();
+
+      // Keep the download link in sync with the rendered QR so tapping it saves the PNG.
+      try {
+        qrDownloadBtn.href = qrCanvas.toDataURL('image/png');
+      } catch (e) { console.warn(e); }
     }
 
     shareToggle.addEventListener('click', openModal);
     qrGenerateBtn.addEventListener('click', drawQR);
     qrUrl.addEventListener('keydown', (e) => { if (e.key === 'Enter') drawQR(); });
-    qrDownloadBtn.addEventListener('click', () => {
-      const link = document.createElement('a');
-      link.download = 'heart-qr-code.png';
-      link.href = qrCanvas.toDataURL('image/png');
-      link.click();
-    });
     qrCopyBtn.addEventListener('click', async () => {
       try {
         await navigator.clipboard.writeText(qrUrl.value || window.location.href);
