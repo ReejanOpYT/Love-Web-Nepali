@@ -65,7 +65,7 @@ Optional `netlify.toml` (place in root) for SPA-style fallback:
 - Romantic Nepali music (Sushant KC — *Bardali*), plays on first "No"
 - Music toggle
 - **Heart-shaped QR code generator** (Share / QR button) — generate, download PNG, copy link
-- **Neon heart** animation ("I love you" in 20 languages)
+- **Surprise button** (after Yes) — plays a smooth neon-heart video ("I love you" in 50 languages), regenerated with `python_heart_video.py`
 
 ## Customization
 
