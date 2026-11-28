@@ -110,6 +110,16 @@
     <span id="musicText">Play Music</span>
   </button>
 
+  <!-- Neon Heart (text heart from the video) -->
+  <button id="neonToggle" class="fixed bottom-5 left-5 z-40 bg-white/80 backdrop-blur-md px-3.5 py-2 rounded-full shadow-md text-xs font-medium text-rose-600 hover:bg-rose-50 transition border border-rose-200 flex items-center gap-2">
+    <span>💖</span>
+    <span>Neon Heart</span>
+  </button>
+  <div id="neonModal" class="fixed inset-0 z-50 bg-black hidden items-center justify-center">
+    <canvas id="neonCanvas" class="w-full h-full"></canvas>
+    <button id="neonClose" class="fixed top-5 right-5 z-[60] bg-white/10 hover:bg-white/20 text-white border border-white/30 px-3 py-1.5 rounded-full text-xs">✕ Close</button>
+  </div>
+
   <!-- Share / Heart QR button -->
   <button id="shareToggle" class="fixed bottom-5 right-5 z-40 bg-white/80 backdrop-blur-md px-3.5 py-2 rounded-full shadow-md text-xs font-medium text-rose-600 hover:bg-rose-50 transition border border-rose-200 flex items-center gap-2">
     <span>💖</span>
@@ -909,5 +919,92 @@
     qrModal.addEventListener('click', (e) => { if (e.target === qrModal) closeModal(); });
   })();
 </script>
+<script>
+  // Neon heart made of "I love you" in 20 languages (inspired by the Python turtle video)
+  (function() {
+    const btn = document.getElementById('neonToggle');
+    const modal = document.getElementById('neonModal');
+    const canvas = document.getElementById('neonCanvas');
+    const closeBtn = document.getElementById('neonClose');
+    const phrases = [
+      'I love you', 'Te amo', "Je t'aime", 'Ich liebe dich', 'Ti amo',
+      'Aku cinta kamu', 'Sen seviyorum', '사랑해', '愛してる', '我爱你',
+      'मैं तुमसे प्यार करता हूँ', 'میں تم سے پیار کرتا ہوں', 'Я тебя люблю',
+      'Σ’ αγαπώ', 'Anh yêu em', 'Kocham cię', 'Ik hou van jou',
+      'Jag älskar dig', 'T’estimo', 'Я кахаю'
+    ];
+    let raf = null;
+
+    function heart(t) {
+      return {
+        x: 16 * Math.pow(Math.sin(t), 3),
+        y: 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)
+      };
+    }
+
+    function resize() {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+    }
+
+    function draw(ts) {
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width, h = canvas.height;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = '#000000';
+      ctx.fillRect(0, 0, w, h);
+
+      const scale = Math.min(w, h) / 38;
+      const cx = w / 2, cy = h / 2 + scale * 1.5;
+      const n = phrases.length;
+      const fontPx = Math.max(11, scale * 0.92);
+      const time = ts / 1000;
+
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      for (let i = 0; i < n; i++) {
+        const t = (2 * Math.PI * i) / n;
+        const p = heart(t);
+        const p2 = heart(t + 0.02);
+        const x = cx + p.x * scale;
+        const y = cy - p.y * scale;
+        let angle = Math.atan2(p2.y - p.y, p2.x - p.x);
+        if (angle > Math.PI / 2 || angle < -Math.PI / 2) angle += Math.PI;
+
+        const flicker = 0.72 + 0.28 * Math.sin(time * 2.4 + i * 1.7);
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.globalAlpha = flicker;
+        ctx.font = 'bold ' + fontPx + 'px sans-serif';
+        ctx.shadowColor = '#ff1744';
+        ctx.shadowBlur = 8 + 10 * Math.abs(Math.sin(time * 1.6 + i));
+        ctx.fillStyle = '#ff2d55';
+        ctx.fillText(phrases[i], 0, 0);
+        ctx.fillText(phrases[i], 0, 0);
+        ctx.restore();
+      }
+      raf = requestAnimationFrame(draw);
+    }
+
+    btn.addEventListener('click', () => {
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      resize();
+      if (raf) cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(draw);
+    });
+    closeBtn.addEventListener('click', () => {
+      if (raf) cancelAnimationFrame(raf);
+      raf = null;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+    window.addEventListener('resize', () => { if (!modal.classList.contains('hidden')) resize(); });
+  })();
+</script>
+
 </body>
 </html>
