@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#ffe3e8" />
+<link rel="preload" as="image" href="photos/LOVE.gif" fetchpriority="high" />
+  <title>A Special Question For You ❤️</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Canvas Confetti -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Sacramento&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      overflow-x: hidden;
+      background: radial-gradient(circle at center, #fff0f3 0%, #ffe3e8 50%, #ffd1dc 100%);
+      min-height: 100vh;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .cursive-font {
+      font-family: 'Sacramento', cursive;
+    }
+
+    /* Ambient floating hearts */
+    .heart-bg {
+      position: absolute;
+      pointer-events: none;
+      animation: floatUp 8s infinite linear;
+      opacity: 0.6;
+      font-size: 20px;
+    }
+
+    @keyframes floatUp {
+      0% {
+        transform: translateY(105vh) scale(0.6) rotate(0deg);
+        opacity: 0;
+      }
+      20% {
+        opacity: 0.7;
+      }
+      80% {
+        opacity: 0.8;
+      }
+      100% {
+        transform: translateY(-10vh) scale(1.2) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* Subtle pulse animation for cards & buttons */
+    @keyframes romanticPulse {
+      0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 10px 25px -5px rgba(244, 63, 94, 0.25);
+      }
+      50% {
+        transform: scale(1.03);
+        box-shadow: 0 20px 35px -5px rgba(244, 63, 94, 0.4);
+      }
+    }
+    .pulse-romantic {
+      animation: romanticPulse 2.4s infinite ease-in-out;
+    }
+
+    /* Emoji animations */
+    @keyframes headShake {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-10deg); }
+      75% { transform: rotate(10deg); }
+    }
+    .shake-emoji {
+      display: inline-block;
+      animation: headShake 1.8s infinite ease-in-out;
+    }
+
+    @keyframes tearDrop {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(6px); }
+    }
+    .crying-emoji {
+      display: inline-block;
+      animation: tearDrop 1.2s infinite ease-in-out;
+    }
+
+    /* Smooth transitions for moving elements */
+    #noBtn {
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+  </style>
+</head>
+
+<body class="relative flex items-center justify-center p-4 min-h-screen text-slate-800">
+
+  <!-- Background Floating Heart Particles Container -->
+  <div id="heartParticles" class="fixed inset-0 overflow-hidden pointer-events-none z-0"></div>
+
+  <!-- Music toggle button -->
+  <button id="musicToggle" class="fixed top-5 right-5 z-40 bg-white/80 backdrop-blur-md px-3.5 py-2 rounded-full shadow-md text-xs font-medium text-rose-600 hover:bg-rose-50 transition border border-rose-200 flex items-center gap-2">
+    <span id="musicIcon">🎵</span>
+    <span id="musicText">Play Music</span>
+  </button>
+
+  <!-- Main Proposal Card -->
+  <main class="relative z-10 w-full max-w-md bg-white/85 backdrop-blur-xl rounded-3xl p-6 md:p-8 shadow-2xl border border-white/70 text-center transition-all duration-500">
+    
+    <!-- Top badge -->
+    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 text-rose-600 text-xs font-semibold tracking-wide uppercase mb-3">
+      <span class="animate-ping w-2 h-2 rounded-full bg-rose-500"></span>
+      A message straight from the heart
+    </div>
+
+    <!-- Expressive Romantic Visual / GIF Container -->
+    <div class="relative w-56 h-56 md:w-64 md:h-64 mx-auto mb-4 rounded-2xl overflow-hidden bg-rose-50/70 border-2 border-rose-200/80 shadow-inner flex items-center justify-center">
+      <!-- Animated floating mini hearts over image -->
+      <div class="absolute inset-0 pointer-events-none z-10 flex items-center justify-center">
+        <span class="absolute top-2 right-4 text-xl animate-bounce delay-100 opacity-80">💖</span>
+        <span class="absolute bottom-3 left-4 text-lg animate-bounce delay-300 opacity-75">✨</span>
+      </div>
+
+      <!-- Stage Image / Graphic -->
+      <img id="stageImg"
+           src="photos/LOVE.gif"
+           alt="Romantic visual"
+           fetchpriority="high"
+           decoding="async"
+           class="w-full h-full object-contain p-1 transition-opacity duration-300 transform hover:scale-105" />
+      <video id="stageVideo" class="w-full h-full object-contain p-1 hidden" controls playsinline loop muted></video>
+    </div>
+
+    <!-- Main Title with dynamic animated emojis -->
+    <h1 id="mainTitle" class="text-2xl md:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center justify-center gap-2 flex-wrap">
+      <span>Do you love me?</span>
+      <span class="shake-emoji text-2xl md:text-3xl" id="titleEmoji">🥰</span>
+    </h1>
+
+    <!-- Subtitle / Emotion quote -->
+    <p id="subTitle" class="mt-2 text-sm md:text-base text-rose-600 font-medium italic min-h-[28px]">
+      "My heart beats faster every time I see your smile..." ❤️
+    </p>
+
+    <!-- Interactive Buttons Area -->
+    <div id="btnArea" class="mt-7 flex items-center justify-center gap-4 min-h-[64px] relative">
+      <!-- YES Button -->
+      <button id="yesBtn" class="px-7 py-3 rounded-2xl font-bold text-white bg-gradient-to-r from-rose-500 via-pink-500 to-rose-600 hover:from-rose-600 hover:to-pink-600 shadow-lg shadow-rose-400/40 transform hover:-translate-y-0.5 active:translate-y-0 active:scale-95 transition-all text-base md:text-lg flex items-center gap-2 pulse-romantic">
+        <span>Yes!</span>
+        <span class="text-xl">💍</span>
+      </button>
+
+      <!-- NO Button -->
+      <button id="noBtn" class="px-7 py-3 rounded-2xl font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 border border-slate-300/80 shadow-sm active:scale-95 transition-all text-base md:text-lg flex items-center gap-2">
+        <span>No</span>
+        <span id="noBtnEmoji">🥺</span>
+      </button>
+    </div>
+
+    <!-- Footnote hint -->
+    <p id="hintText" class="mt-5 text-xs text-slate-400">
+      Choose honestly with all your heart ✨
+    </p>
+  </main>
+
+  <!-- Sweet Success Celebration Modal (Hidden initially) -->
+  <div id="celebrationModal"
+     class="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm hidden items-center justify-center p-4 transition-all duration-500">
+
+  <div class="bg-white rounded-3xl p-6 md:p-8 max-w-sm w-full text-center shadow-2xl border-4 border-rose-300 animate-in zoom-in duration-300 relative">
+
+    <div class="w-44 h-44 mx-auto rounded-2xl overflow-hidden shadow-md mb-4 bg-rose-50 border border-rose-200">
+
+      <!-- Celebration GIF / Image -->
+      <img
+        id="successImg"
+        src="photos/l.gif"
+        alt="Celebration"
+        class="w-full h-full object-cover"
+      >
+
+      <!-- Celebration Video -->
+      <video
+        id="successVideo"
+        class="w-full h-full object-cover hidden"
+        controls
+        playsinline
+        loop>
+      </video>
+
+    </div>
+
+    <h2 class="text-3xl font-extrabold text-rose-600 mb-2">
+      Yaaay! I Knew It! 🎉
+    </h2>
+
+    <p class="cursive-font text-3xl text-pink-600 mb-2">
+      Forever & Always
+    </p>
+
+    <p class="text-slate-700 text-sm md:text-base font-medium">
+      You just made me the happiest person in the universe! I promise to love you endlessly. ❤️💍✨
+    </p>
+
+    <button
+      id="restartBtn"
+      class="mt-6 px-6 py-2.5 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-medium text-sm transition shadow-md">
+      Play Again ↺
+    </button>
+
+  </div>
+</div>
+
+  <!-- Background Web Audio Tone Generator (Soft Romantic Chords) -->
+  <script>
+    // CUSTOM MEDIA: Put your own audio file in music/ and update CUSTOM_MUSIC_FILE below.
+    const CUSTOM_MUSIC_FILE = 'music/nepali_romantic.mp3';
+    const customMusic = new Audio(CUSTOM_MUSIC_FILE);
+    customMusic.volume = 0.06;
+    customMusic.loop = true;
+    customMusic.preload = 'none';
+    let customMusicAvailable = true;
+    let firstNoMusicStarted = false;
+    let celebrationVideoPlaying = false;
+
+    // Play the user's song after the first No click. Called directly from the click gesture
+    // so browsers are more likely to allow playback.
+    async function startUserSong() {
+      if (firstNoMusicStarted) return;
+      firstNoMusicStarted = true;
+      stopRomanticAmbience();
+      try {
+        customMusic.currentTime = 0;
+        await customMusic.play();
+        customMusicAvailable = true;
+        isPlaying = true;
+        musicIcon.textContent = '💖';
+        musicText.textContent = 'Romantic Tune ON';
+        musicBtn.classList.add('bg-rose-100', 'text-rose-700');
+      } catch (error) {
+        customMusicAvailable = false;
+        console.warn('Could not play the music file. Check CUSTOM_MUSIC_FILE path:', error);
+        // Keep the user's requested audio file as the primary choice; no synthetic tune fallback here.
+        isPlaying = false;
+        musicIcon.textContent = '🎵';
+        musicText.textContent = 'Music unavailable';
+      }
+    }
+
+    function stopUserSong() {
+      customMusic.pause();
+      customMusic.currentTime = 0;
+      isPlaying = false;
+      musicIcon.textContent = '🎵';
+      musicText.textContent = 'Play Music';
+      musicBtn.classList.remove('bg-rose-100', 'text-rose-700');
+    }
+
+    // Audio Context Setup for gentle romantic melody on demand (fallback if no custom music is added)
+    let audioCtx = null;
+    let isPlaying = false;
+    let melodyInterval = null;
+
+    const chords = [
+      [261.63, 329.63, 392.00], // C
+      [220.00, 261.63, 329.63], // Am
+      [174.61, 220.00, 261.63], // F
+      [196.00, 246.94, 293.66]  // G
+    ];
+
+    function playSoftNote(freq) {
+      if (!audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 0.3);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 2.2);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start();
+        osc.stop(audioCtx.currentTime + 2.3);
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function startRomanticAmbience() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+
+      let chordIndex = 0;
+      melodyInterval = setInterval(() => {
+        const currentChord = chords[chordIndex % chords.length];
+        currentChord.forEach((freq, idx) => {
+          setTimeout(() => playSoftNote(freq), idx * 280);
+        });
+        chordIndex++;
+      }, 2200);
+    }
+
+    function stopRomanticAmbience() {
+      if (melodyInterval) clearInterval(melodyInterval);
+    }
+
+    // Toggle Music Button
+    const musicBtn = document.getElementById('musicToggle');
+    const musicIcon = document.getElementById('musicIcon');
+    const musicText = document.getElementById('musicText');
+
+    musicBtn.addEventListener('click', async () => {
+      if (!isPlaying) {
+        try {
+          await customMusic.play();
+          customMusicAvailable = true;
+          isPlaying = true;
+          musicIcon.textContent = '💖';
+          musicText.textContent = 'Romantic Tune ON';
+          musicBtn.classList.add('bg-rose-100', 'text-rose-700');
+        } catch (error) {
+          customMusicAvailable = false;
+          musicText.textContent = 'Audio file not found';
+          console.warn('Could not play the music file. Check CUSTOM_MUSIC_FILE path:', error);
+        }
+      } else {
+        stopUserSong();
+      }
+    });
+
+    // Floating background hearts generator
+    const heartContainer = document.getElementById('heartParticles');
+    const heartSymbols = ['❤️', '💖', '💕', '💗', '💓', '🌸', '✨'];
+
+    function createFloatingHeart() {
+      const heart = document.createElement('div');
+      heart.className = 'heart-bg';
+      heart.textContent = heartSymbols[Math.floor(Math.random() * heartSymbols.length)];
+      heart.style.left = `${Math.random() * 100}vw`;
+      heart.style.animationDuration = `${6 + Math.random() * 5}s`;
+      heart.style.fontSize = `${16 + Math.random() * 18}px`;
+
+      heartContainer.appendChild(heart);
+
+      setTimeout(() => {
+        heart.remove();
+      }, 11000);
+    }
+    setInterval(createFloatingHeart, 600);
+    for (let i = 0; i < 15; i++) createFloatingHeart();
+
+    // ----------------------------------------------------
+    // Step Stages Configuration (Customized to user's request)
+    // ----------------------------------------------------
+    const stages = [
+      {
+        step: 0,
+        // Step 1: Uploaded cute letter animation "Do you love me?"
+        title: "Do you love me?",
+        emoji: "🥰",
+        subTitle: "My heart beats only for you... ❤️",
+        img: "photos/LOVE.gif",
+        fallbackImg: "https://media.tenor.com/F_rL9K7iN3EAAAAC/do-you-love-me-letter.gif",
+        noText: "No",
+        noEmoji: "🥺",
+        runaway: false
+      },
+      {
+        step: 1,
+        // Step 2: Uploaded thinking Pooh animation "Please think again"
+        title: "Please think again!",
+        emoji: "🤔",
+        subTitle: "Take a deep breath... Don't break my heart so fast 💔",
+        img: "photos/ple.gif",
+        fallbackImg: "https://media.tenor.com/WpP8y98t2oUAAAAC/winnie-the-pooh-thinking.gif",
+        noText: "Still No",
+        noEmoji: "💭",
+        runaway: false
+      },
+      {
+        step: 2,
+        // Step 3: Asking cutely one more time
+        title: "Ek choti soch ta na!",
+        emoji: "🥺",
+        subTitle: "Kina yesto garchhau... sachchai sure chau? 😢💔",
+        img: "photos/sad.gif",
+        fallbackImg: "https://media.giphy.com/media/9Y6n9TR7U07ew/giphy.gif",
+        noText: "No way",
+        noEmoji: "🙈",
+        runaway: false
+      },
+      {
+        step: 3,
+        // Step 4: "Baby, maan jao na! Kitna bhav khaogi" + Visible runaway No button
+        title: "Baby, maan na ta! Kati bhav khanchhau",
+        emoji: "😭",
+        subTitle: "Dherai naramro kura ho yaar 💔🥺 Ab ta teasing band gar",
+        img: "photos/baby.gif",
+        fallbackImg: "https://media.giphy.com/media/L95W4wvxsn4G0OQ635/giphy.gif",
+        noText: "No",
+        noEmoji: "😤",
+        runaway: true
+      }
+    ];
+
+    let currentStageIndex = 0;
+
+    // DOM Elements
+    const stageImg = document.getElementById('stageImg');
+    const mainTitle = document.getElementById('mainTitle');
+    const titleEmoji = document.getElementById('titleEmoji');
+    const subTitle = document.getElementById('subTitle');
+    const yesBtn = document.getElementById('yesBtn');
+    const noBtn = document.getElementById('noBtn');
+    const noBtnEmoji = document.getElementById('noBtnEmoji');
+    const hintText = document.getElementById('hintText');
+    const celebrationModal = document.getElementById('celebrationModal');
+    const restartBtn = document.getElementById('restartBtn');
+    const stageVideo = document.getElementById('stageVideo');
+    const successImg = document.getElementById('successImg');
+    const successVideo = document.getElementById('successVideo');
+
+    // Automatically show images/GIFs or videos based on the file extension.
+    function isVideoFile(path) {
+      return /\.(mp4|webm|ogg|mov)(\?.*)?$/i.test(path || '');
+    }
+    function setMedia(imgElement, videoElement, path, fallbackPath = '') {
+      const useVideo = isVideoFile(path);
+      if (useVideo) {
+        imgElement.classList.add('hidden');
+        videoElement.classList.remove('hidden');
+        videoElement.onerror = () => {
+          videoElement.onerror = null;
+          videoElement.pause();
+          videoElement.removeAttribute('src');
+          videoElement.load();
+          videoElement.classList.add('hidden');
+          imgElement.classList.remove('hidden');
+          if (fallbackPath) imgElement.src = fallbackPath;
+        };
+        videoElement.src = path;
+        videoElement.load();
+      } else {
+        videoElement.pause();
+        videoElement.removeAttribute('src');
+        videoElement.load();
+        videoElement.classList.add('hidden');
+        imgElement.classList.remove('hidden');
+        imgElement.onerror = () => {
+          imgElement.onerror = null;
+          if (fallbackPath) imgElement.src = fallbackPath;
+        };
+        imgElement.src = path;
+      }
+    }
+    // Set this to a local file (e.g. photos/celebration.mp4) to customize the success box too.
+    const SUCCESS_MEDIA_FILE = 'photos/lo.mp4';
+    // Warm up the celebration video in the background after the page is ready.
+    // Metadata can load early; full buffering is encouraged on the first user interaction,
+    // so the video is more likely to start quickly when Yes is tapped.
+    successVideo.preload = 'metadata';
+    successVideo.src = SUCCESS_MEDIA_FILE;
+    successVideo.load();
+
+    let successVideoWarmupStarted = false;
+    function warmUpSuccessVideo() {
+      if (successVideoWarmupStarted || !isVideoFile(SUCCESS_MEDIA_FILE)) return;
+      successVideoWarmupStarted = true;
+      successVideo.preload = 'auto';
+      // Keep the video hidden and paused while it buffers.
+      successVideo.load();
+    }
+
+    // Avoid competing with the initial page render; start warming after load.
+    window.addEventListener('load', () => {
+      window.setTimeout(() => {
+        if ('requestIdleCallback' in window) {
+          window.requestIdleCallback(() => {
+            successVideo.load();
+          }, { timeout: 1500 });
+        } else {
+          successVideo.load();
+        }
+      }, 300);
+    }, { once: true });
+
+    // A first tap/click gives the browser time to buffer before the Yes moment.
+    document.addEventListener('pointerdown', warmUpSuccessVideo, { once: true, passive: true });
+    document.addEventListener('keydown', warmUpSuccessVideo, { once: true });
+
+    // Update UI for the current stage
+    function renderStage(index) {
+      const data = stages[index];
+
+      // Reset button position first so it is cleanly visible
+      resetNoButtonPosition();
+
+      // Smooth media transition. Use photos/your-file.gif, .jpg, .png, .mp4, or .webm in each stage.
+      stageImg.style.opacity = '0.2';
+      stageVideo.style.opacity = '0.2';
+      // Update the media after the browser paints the updated text and buttons.
+      requestAnimationFrame(() => {
+        setMedia(stageImg, stageVideo, data.img, data.fallbackImg);
+        stageImg.style.opacity = '1';
+        stageVideo.style.opacity = '1';
+      });
+
+      mainTitle.firstElementChild.textContent = data.title;
+      titleEmoji.textContent = data.emoji;
+
+      if (data.emoji === '😭') {
+        titleEmoji.className = 'crying-emoji text-3xl';
+      } else {
+        titleEmoji.className = 'shake-emoji text-2xl md:text-3xl';
+      }
+
+      subTitle.textContent = data.subTitle;
+      noBtn.firstElementChild.textContent = data.noText;
+      noBtnEmoji.textContent = data.noEmoji;
+
+      // Scale up the Yes button with each step
+      const scales = [1, 1.15, 1.25, 1.4];
+      yesBtn.style.transform = `scale(${scales[index]})`;
+
+      if (data.runaway) {
+        hintText.textContent = "Hera No button bhagna lagyo! Ab ta 'Yes' matra bacha 😉";
+        hintText.classList.add('text-rose-500', 'font-medium');
+        enableRunawayButton();
+      } else {
+        hintText.textContent = "Choose honestly with all your heart ✨";
+        hintText.classList.remove('text-rose-500', 'font-medium');
+        disableRunawayButton();
+      }
+    }
+
+    // Runaway button: move in medium hops in every available direction,
+    // using coordinates INSIDE the proposal card (never the whole viewport).
+    function teleportNoButton(e) {
+      if (e && e.cancelable && (e.type === 'click' || e.type === 'touchstart' || e.type === 'pointerdown')) e.preventDefault();
+
+      const card = document.querySelector('main');
+      if (!card) return;
+      const teasingPhrases = ["Pakad na ta! 😜", "Paundaina! 🏃💨", "Hoina bhanna paudaina! 🙈", "Maan na ta! 💖"];
+      noBtn.firstElementChild.textContent = teasingPhrases[Math.floor(Math.random() * teasingPhrases.length)];
+
+      // Absolute positioning is anchored to <main>, so the button cannot escape the card.
+      const btnArea = document.getElementById('btnArea');
+      if (btnArea) btnArea.style.position = 'static';
+      noBtn.style.position = 'absolute';
+      noBtn.style.zIndex = '30';
+      noBtn.style.maxWidth = `${Math.max(100, card.clientWidth - 36)}px`;
+      noBtn.style.boxSizing = 'border-box';
+      noBtn.style.whiteSpace = 'normal';
+
+      const cardRect = card.getBoundingClientRect();
+      const rect = noBtn.getBoundingClientRect();
+      const pad = 18;
+      // Convert card's viewport bounds into coordinates local to its padding box.
+      const originX = cardRect.left + card.clientLeft;
+      const originY = cardRect.top + card.clientTop;
+      const minX = pad;
+      const minY = pad;
+      const maxX = Math.max(minX, card.clientWidth - rect.width - pad);
+      const maxY = Math.max(minY, card.clientHeight - rect.height - pad);
+      const currentX = noBtn.dataset.moved === '1' ? parseFloat(noBtn.style.left) : (rect.left - originX);
+      const currentY = noBtn.dataset.moved === '1' ? parseFloat(noBtn.style.top) : (rect.top - originY);
+
+      // Choose among all directions that have room. Prefer a medium hop, never a zero-distance clamp.
+      const hopX = 38 + Math.random() * 34;
+      const hopY = 30 + Math.random() * 32;
+      const directions = [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+      for (let i = directions.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [directions[i], directions[j]] = [directions[j], directions[i]];
+      }
+
+      let best = null;
+      let bestDistance = -1;
+      for (const [dx, dy] of directions) {
+        const x = Math.min(maxX, Math.max(minX, currentX + dx * (dx ? hopX : 0)));
+        const y = Math.min(maxY, Math.max(minY, currentY + dy * (dy ? hopY : 0)));
+        const distance = Math.hypot(x - currentX, y - currentY);
+        if (distance > bestDistance && distance >= 10) {
+          best = { x, y };
+          bestDistance = distance;
+        }
+      }
+
+      // If the current spot is at a corner/edge, pick the farthest valid point in the card.
+      if (!best) {
+        const candidates = [
+          {x:minX,y:minY}, {x:maxX,y:minY},
+          {x:minX,y:maxY}, {x:maxX,y:maxY},
+          {x:(minX+maxX)/2,y:minY}, {x:(minX+maxX)/2,y:maxY},
+          {x:minX,y:(minY+maxY)/2}, {x:maxX,y:(minY+maxY)/2}
+        ];
+        candidates.sort((a,b) => Math.hypot(b.x-currentX,b.y-currentY)-Math.hypot(a.x-currentX,a.y-currentY));
+        best = candidates.find(pt => Math.hypot(pt.x-currentX,pt.y-currentY) >= 8) || candidates[0];
+      }
+
+      noBtn.style.left = `${Math.min(maxX, Math.max(minX, best.x))}px`;
+      noBtn.style.top = `${Math.min(maxY, Math.max(minY, best.y))}px`;
+      noBtn.dataset.moved = '1';
+    }
+
+    function resetNoButtonPosition() {
+      const btnArea = document.getElementById('btnArea');
+      if (btnArea) btnArea.style.position = 'relative';
+      noBtn.style.position = 'relative';
+      noBtn.style.left = 'auto';
+      noBtn.style.top = 'auto';
+      noBtn.style.zIndex = '1';
+      noBtn.style.maxWidth = '';
+      noBtn.style.boxSizing = '';
+      noBtn.style.whiteSpace = '';
+      delete noBtn.dataset.moved;
+    }
+
+    function enableRunawayButton() {
+      noBtn.addEventListener('mouseenter', teleportNoButton);
+
+    }
+
+    function disableRunawayButton() {
+      noBtn.removeEventListener('mouseenter', teleportNoButton);
+
+    }
+
+    function keepNoButtonInViewport() {
+      if (noBtn.style.position !== 'absolute' || noBtn.dataset.moved !== '1') return;
+      const card = document.querySelector('main');
+      if (!card) return;
+      const pad = 18;
+      const maxLeft = Math.max(pad, card.clientWidth - noBtn.offsetWidth - pad);
+      const maxTop = Math.max(pad, card.clientHeight - noBtn.offsetHeight - pad);
+      noBtn.style.left = `${Math.min(maxLeft, Math.max(pad, parseFloat(noBtn.style.left) || pad))}px`;
+      noBtn.style.top = `${Math.min(maxTop, Math.max(pad, parseFloat(noBtn.style.top) || pad))}px`;
+    }
+
+    window.addEventListener('resize', keepNoButtonInViewport);
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', keepNoButtonInViewport);
+
+    // Handle "No" button clicks: the first No click starts the user's song.
+    noBtn.addEventListener('click', (e) => {
+      if (!firstNoMusicStarted) {
+        startUserSong();
+      }
+      const current = stages[currentStageIndex];
+      if (current.runaway) {
+        e.preventDefault();
+        teleportNoButton(e);
+        return;
+      }
+
+      if (currentStageIndex < stages.length - 1) {
+        currentStageIndex++;
+        renderStage(currentStageIndex);
+      }
+    });
+
+    // Handle "Yes" celebration: stop the separate song and play the video with its original audio.
+    yesBtn.addEventListener('click', () => {
+      stopUserSong();
+      stopRomanticAmbience();
+
+      celebrationModal.classList.remove('hidden');
+      celebrationModal.classList.add('flex');
+
+      if (isVideoFile(SUCCESS_MEDIA_FILE)) {
+        successImg.classList.add('hidden');
+        successVideo.classList.remove('hidden');
+        successVideo.pause();
+        if (successVideo.getAttribute('src') !== SUCCESS_MEDIA_FILE) {
+          successVideo.src = SUCCESS_MEDIA_FILE;
+          successVideo.load();
+        }
+        successVideo.preload = 'auto';
+        successVideo.muted = false;
+        successVideo.volume = 1;
+        successVideo.currentTime = 0;
+        celebrationVideoPlaying = true;
+        const playPromise = successVideo.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch((error) => {
+            console.warn('Celebration video could not autoplay; tap the video play button.', error);
+          });
+        }
+      }
+
+      triggerRomanticConfetti();
+    });
+
+    // Confetti burst with heart colors
+    function triggerRomanticConfetti() {
+      if (typeof confetti !== 'function') return;
+      const count = 200;
+      const defaults = {
+        origin: { y: 0.7 }
+      };
+
+      function fire(particleRatio, opts) {
+        confetti(Object.assign({}, defaults, opts, {
+          particleCount: Math.floor(count * particleRatio)
+        }));
+      }
+
+      fire(0.25, {
+        spread: 26,
+        startVelocity: 55,
+        colors: ['#ff007f', '#ff4d6d', '#ffffff']
+      });
+      fire(0.2, {
+        spread: 60,
+        colors: ['#ff758f', '#ffb3c1', '#e01e5a']
+      });
+      fire(0.35, {
+        spread: 100,
+        decay: 0.91,
+        scalar: 0.8
+      });
+      fire(0.1, {
+        spread: 120,
+        startVelocity: 25,
+        decay: 0.92,
+        colors: ['#ffd166', '#ff477e', '#ff0a54']
+      });
+      fire(0.1, {
+        spread: 120,
+        startVelocity: 45,
+      });
+    }
+
+    // Reset everything back to stage 1
+    restartBtn.addEventListener('click', () => {
+      celebrationModal.classList.add('hidden');
+      celebrationModal.classList.remove('flex');
+      successVideo.pause();
+      successVideo.currentTime = 0;
+      successVideo.removeAttribute('src');
+      successVideo.load();
+      successVideo.classList.add('hidden');
+      successImg.classList.remove('hidden');
+      successVideo.muted = false;
+      celebrationVideoPlaying = false;
+      currentStageIndex = 0;
+      disableRunawayButton();
+      resetNoButtonPosition();
+      renderStage(0);
+    });
+
+    // Initialize initial stage
+    window.onload = function() {
+      renderStage(0);
+    };
+  </script>
+</body>
+</html>
